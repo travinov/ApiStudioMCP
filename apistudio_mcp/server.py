@@ -144,6 +144,140 @@ def api_studio_delete(
     return _handle_request("DELETE", path, query, None, headers)
 
 
+@mcp.tool()
+def validate_openapi_spec(
+    spec_body: str,
+    levels: list[Literal["ERROR", "WARNING"]] | None = None,
+    scopes: list[Literal["SBERAPI", "SECURITY", "SOWA"]] | None = None,
+) -> dict[str, Any]:
+    """Validate OpenAPI specification via /api/spec/validate."""
+    return _handle_request(
+        "POST",
+        "/api/spec/validate",
+        None,
+        {
+            "specBody": spec_body,
+            "levels": levels or ["ERROR", "WARNING"],
+            "scopes": scopes or ["SBERAPI", "SECURITY", "SOWA"],
+        },
+        None,
+    )
+
+
+@mcp.tool()
+def generate_profile_from_openapi(
+    profile: Literal["JSON_SCHEMAS", "SOWA", "SOWA_STD", "SOWA_SBERAPI"],
+    spec_body: str,
+) -> dict[str, Any]:
+    """Generate profile artifacts via /api/spec/generate."""
+    return _handle_request(
+        "POST",
+        "/api/spec/generate",
+        None,
+        {"profile": profile, "specBody": spec_body},
+        None,
+    )
+
+
+@mcp.tool()
+def validate_json_schema(
+    schema_body: str,
+    levels: list[Literal["ERROR", "WARNING"]] | None = None,
+    scopes: list[Literal["KB", "SEDR"]] | None = None,
+) -> dict[str, Any]:
+    """Validate JSON schema via /api/json/validate."""
+    body: dict[str, Any] = {"body": schema_body}
+    if levels is not None:
+        body["levels"] = levels
+    if scopes is not None:
+        body["scopes"] = scopes
+    return _handle_request("POST", "/api/json/validate", None, body, None)
+
+
+@mcp.tool()
+def validate_json_message(schema: str, message: str) -> dict[str, Any]:
+    """Validate JSON message against JSON schema via /api/json/validate/message."""
+    return _handle_request(
+        "POST",
+        "/api/json/validate/message",
+        None,
+        {"schema": schema, "message": message},
+        None,
+    )
+
+
+@mcp.tool()
+def generate_json_message(
+    schema: str,
+    options: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Generate example JSON by schema via /api/json/generateMessage."""
+    body: dict[str, Any] = {"schema": schema}
+    if options is not None:
+        body["options"] = options
+    return _handle_request("POST", "/api/json/generateMessage", None, body, None)
+
+
+@mcp.tool()
+def validate_xsd_schema(body: str) -> dict[str, Any]:
+    """Validate XSD schema via /api/xsd/validate."""
+    return _handle_request("POST", "/api/xsd/validate", None, {"body": body}, None)
+
+
+@mcp.tool()
+def validate_xsd_message(schema: str, message: str) -> dict[str, Any]:
+    """Validate XML message against XSD via /api/xsd/validate/message."""
+    return _handle_request(
+        "POST",
+        "/api/xsd/validate/message",
+        None,
+        {"schema": schema, "message": message},
+        None,
+    )
+
+
+@mcp.tool()
+def generate_xsd_message(schema: str) -> dict[str, Any]:
+    """Generate example XML by XSD schema via /api/xsd/generateMessage."""
+    return _handle_request("POST", "/api/xsd/generateMessage", None, {"schema": schema}, None)
+
+
+@mcp.tool()
+def create_spec(project_id: int, spec_body: str) -> dict[str, Any]:
+    """Create spec in project via /api/spec."""
+    return _handle_request(
+        "POST",
+        "/api/spec",
+        None,
+        {"projectId": project_id, "specBody": spec_body},
+        None,
+    )
+
+
+@mcp.tool()
+def update_spec(version_id: int, spec_body: str) -> dict[str, Any]:
+    """Update spec version via /api/spec/{id}."""
+    return _handle_request(
+        "PUT",
+        f"/api/spec/{version_id}",
+        None,
+        {"specBody": spec_body},
+        None,
+    )
+
+
+@mcp.tool()
+def sync_spec(version_id: int, payload: dict[str, Any]) -> dict[str, Any]:
+    """Trigger sync of spec with git payload via /api/spec/sync/{id}."""
+    return _handle_request("POST", f"/api/spec/sync/{version_id}", None, payload, None)
+
+
+@mcp.tool()
+def validate_spectral_sowa(spec: str) -> dict[str, Any]:
+    """Validate service.yml against SOWA spectral rules via /validate/spectral."""
+    return _handle_request("POST", "/validate/spectral", None, {"spec": spec}, None)
+
+
 def _cleanup() -> None:
     global _client
     if _client is not None:

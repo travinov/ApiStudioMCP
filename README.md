@@ -87,6 +87,18 @@ export API_STUDIO_TLS_INSECURE="false"
 - `api_studio_put(path, body?, query?, headers?)`
 - `api_studio_patch(path, body?, query?, headers?)`
 - `api_studio_delete(path, query?, headers?)`
+- `validate_openapi_spec(spec_body, levels?, scopes?)`
+- `generate_profile_from_openapi(profile, spec_body)`
+- `validate_json_schema(schema_body, levels?, scopes?)`
+- `validate_json_message(schema, message)`
+- `generate_json_message(schema, options?)`
+- `validate_xsd_schema(body)`
+- `validate_xsd_message(schema, message)`
+- `generate_xsd_message(schema)`
+- `create_spec(project_id, spec_body)`
+- `update_spec(version_id, spec_body)`
+- `sync_spec(version_id, payload)`
+- `validate_spectral_sowa(spec)`
 
 ## 5) Примеры вызовов
 
@@ -94,6 +106,8 @@ export API_STUDIO_TLS_INSECURE="false"
 api_studio_get(path="/v1/projects")
 api_studio_post(path="/v1/projects", body={"name":"New Project"})
 api_studio_call(method="DELETE", path="/v1/projects/123")
+validate_xsd_schema(body="<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"></xs:schema>")
+create_spec(project_id=1000, spec_body="openapi: 3.0.1\ninfo:\n  title: Demo\n  version: 1.0.0\npaths: {}")
 ```
 
 ## Примечания
