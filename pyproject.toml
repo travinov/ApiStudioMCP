@@ -1,0 +1,18 @@
+[project]
+name = "apistudio-mcp"
+version = "0.1.0"
+description = "MCP server for Api Studio compatible with Gemini CLI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "cryptography>=42.0.0",
+  "httpx>=0.27.0",
+  "mcp>=1.9.4",
+]
+
+[project.scripts]
+apistudio-mcp = "apistudio_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"

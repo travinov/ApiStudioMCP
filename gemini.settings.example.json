@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "apistudio": {
+      "command": "/absolute/path/to/ApiStudioMCP/.venv/bin/python",
+      "args": ["-m", "apistudio_mcp"],
+      "timeout": 60000,
+      "env": {
+        "API_STUDIO_BASE_URL": "https://api-studio.example.com",
+        "API_STUDIO_TOKEN": "your_token_here",
+        "API_STUDIO_TIMEOUT": "30",
+        "API_STUDIO_CA_CERT_PATH": "/path/to/corp-ca.pem",
+        "API_STUDIO_CLIENT_P12_PATH": "/path/to/personal-cert.p12",
+        "API_STUDIO_CLIENT_P12_PASSWORD": "",
+        "REQUESTS_CA_BUNDLE": "/path/to/corp-ca.pem",
+        "SSL_CERT_FILE": "/path/to/corp-ca.pem",
+        "API_STUDIO_TLS_INSECURE": "false"
+      }
+    }
+  }
+}
