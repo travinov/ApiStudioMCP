@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import atexit
+import json
 import ssl
 from typing import Any, Literal
 
@@ -12,6 +13,10 @@ from .config import Settings
 
 mcp = FastMCP("ApiStudioMCP")
 _client: ApiStudioClient | None = None
+
+
+class InputError(ValueError):
+    """User input format error."""
 
 
 def _get_client() -> ApiStudioClient:
@@ -26,17 +31,20 @@ def _handle_request(
     method: str,
     path: str,
     query: dict[str, Any] | None,
-    body: dict[str, Any] | list[Any] | None,
+    body: dict[str, Any] | list[Any] | str | None,
     headers: dict[str, str] | None,
 ) -> dict[str, Any]:
     try:
+        normalized_body = _normalize_body(body)
         return _get_client().request(
             method=method,
             path=path,
             query=query,
-            body=body,
+            body=normalized_body,
             headers=headers,
         )
+    except InputError as exc:
+        return {"ok": False, "error_type": "input_error", "message": str(exc)}
     except ValueError as exc:
         return {"ok": False, "error_type": "configuration_error", "message": str(exc)}
     except ssl.SSLError as exc:
@@ -73,6 +81,26 @@ def _handle_request(
         }
 
 
+def _normalize_body(body: dict[str, Any] | list[Any] | str | None) -> dict[str, Any] | list[Any] | None:
+    if body is None or isinstance(body, (dict, list)):
+        return body
+
+    text = body.strip()
+    if not text:
+        return None
+
+    try:
+        parsed: Any = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise InputError(
+            "body string must be valid JSON object/array/null when body is passed as string"
+        ) from exc
+
+    if parsed is not None and not isinstance(parsed, (dict, list)):
+        raise InputError("body JSON must be object, array, or null")
+    return parsed
+
+
 @mcp.tool()
 def health_check() -> dict[str, Any]:
     """Check that MCP server can reach Api Studio."""
@@ -84,10 +112,10 @@ def api_studio_call(
     method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"],
     path: str,
     query: dict[str, Any] | None = None,
-    body: dict[str, Any] | list[Any] | None = None,
+    body: dict[str, Any] | list[Any] | str | None = None,
     headers: dict[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Universal Api Studio HTTP call."""
+    """Universal Api Studio HTTP call. body accepts object/array/null or JSON string."""
     return _handle_request(method, path, query, body, headers)
 
 
@@ -104,7 +132,7 @@ def api_studio_get(
 @mcp.tool()
 def api_studio_post(
     path: str,
-    body: dict[str, Any] | list[Any] | None = None,
+    body: dict[str, Any] | list[Any] | str | None = None,
     query: dict[str, Any] | None = None,
     headers: dict[str, str] | None = None,
 ) -> dict[str, Any]:
@@ -115,7 +143,7 @@ def api_studio_post(
 @mcp.tool()
 def api_studio_put(
     path: str,
-    body: dict[str, Any] | list[Any] | None = None,
+    body: dict[str, Any] | list[Any] | str | None = None,
     query: dict[str, Any] | None = None,
     headers: dict[str, str] | None = None,
 ) -> dict[str, Any]:
@@ -126,7 +154,7 @@ def api_studio_put(
 @mcp.tool()
 def api_studio_patch(
     path: str,
-    body: dict[str, Any] | list[Any] | None = None,
+    body: dict[str, Any] | list[Any] | str | None = None,
     query: dict[str, Any] | None = None,
     headers: dict[str, str] | None = None,
 ) -> dict[str, Any]:
