@@ -24,6 +24,9 @@ pip install -e .
 ```bash
 export API_STUDIO_BASE_URL="https://api-studio.example.com"
 export API_STUDIO_TOKEN="your_token_here"
+export API_STUDIO_AUTH_HEADER=""
+export API_STUDIO_BASIC_USER=""
+export API_STUDIO_BASIC_PASSWORD=""
 export API_STUDIO_TIMEOUT="30"
 export API_STUDIO_CA_CERT_PATH="/path/to/corp-ca.pem"
 export API_STUDIO_CLIENT_P12_PATH="/path/to/personal-cert.p12"
@@ -32,6 +35,11 @@ export API_STUDIO_TLS_INSECURE="false"
 ```
 
 Если `API_STUDIO_TOKEN` не нужен, переменную можно не задавать.
+Поддерживаются три варианта авторизации:
+- `API_STUDIO_TOKEN` -> `Authorization: Bearer ...`
+- `API_STUDIO_AUTH_HEADER` -> полный header `Authorization` как есть (например `Basic ...`)
+- `API_STUDIO_BASIC_USER` + `API_STUDIO_BASIC_PASSWORD` -> `Authorization: Basic ...`
+Используйте только один из этих вариантов одновременно.
 Если используется mTLS через PKCS#12, укажите `API_STUDIO_CLIENT_P12_PATH`.
 Если используется mTLS через PEM, укажите `API_STUDIO_CLIENT_CERT_PATH` и (при необходимости) `API_STUDIO_CLIENT_KEY_PATH`.
 Не используйте `API_STUDIO_CLIENT_P12_PATH` вместе с `API_STUDIO_CLIENT_CERT_PATH/API_STUDIO_CLIENT_KEY_PATH`.
@@ -51,6 +59,9 @@ export API_STUDIO_TLS_INSECURE="false"
       "env": {
         "API_STUDIO_BASE_URL": "https://api-studio.example.com",
         "API_STUDIO_TOKEN": "your_token_here",
+        "API_STUDIO_AUTH_HEADER": "",
+        "API_STUDIO_BASIC_USER": "",
+        "API_STUDIO_BASIC_PASSWORD": "",
         "API_STUDIO_TIMEOUT": "30",
         "API_STUDIO_CA_CERT_PATH": "/path/to/corp-ca.pem",
         "API_STUDIO_CLIENT_P12_PATH": "/path/to/personal-cert.p12",
@@ -102,3 +113,6 @@ api_studio_call(method="DELETE", path="/v1/projects/123")
   - `command: "/absolute/path/to/ApiStudioMCP/.venv/bin/python"`
 - Если нужен корпоративный прокси, задайте в `env`:
   - `HTTPS_PROXY`, `https_proxy`, `NO_PROXY`, `no_proxy`.
+- Для Basic Auth в настройках MCP:
+  - `API_STUDIO_BASIC_USER` и `API_STUDIO_BASIC_PASSWORD`.
+  - Либо заранее собранный header в `API_STUDIO_AUTH_HEADER` (например `Basic abcdef...`).

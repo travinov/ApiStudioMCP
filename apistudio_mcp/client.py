@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import os
 import ssl
 import tempfile
@@ -15,7 +16,12 @@ class ApiStudioClient:
         self._settings = settings
         self._temp_paths: list[str] = []
         headers: dict[str, str] = {"Accept": "application/json"}
-        if settings.api_token:
+        if settings.auth_header:
+            headers["Authorization"] = settings.auth_header
+        elif settings.basic_user and settings.basic_password:
+            raw = f"{settings.basic_user}:{settings.basic_password}".encode("utf-8")
+            headers["Authorization"] = f"Basic {base64.b64encode(raw).decode('ascii')}"
+        elif settings.api_token:
             headers["Authorization"] = f"Bearer {settings.api_token}"
 
         verify: bool | ssl.SSLContext

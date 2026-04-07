@@ -25,6 +25,9 @@ def _first_nonempty(*values: str | None) -> str | None:
 class Settings:
     base_url: str
     api_token: str | None
+    auth_header: str | None
+    basic_user: str | None
+    basic_password: str | None
     timeout_seconds: float
     ca_cert_path: str | None
     client_p12_path: str | None
@@ -43,6 +46,11 @@ class Settings:
             )
 
         token = os.getenv("API_STUDIO_TOKEN", "").strip() or None
+        auth_header = os.getenv("API_STUDIO_AUTH_HEADER", "").strip() or None
+        basic_user = os.getenv("API_STUDIO_BASIC_USER", "").strip() or None
+        basic_password = os.getenv("API_STUDIO_BASIC_PASSWORD")
+        if basic_password is not None and basic_password.strip() == "":
+            basic_password = None
         timeout_raw = os.getenv("API_STUDIO_TIMEOUT", "30").strip()
         try:
             timeout_seconds = float(timeout_raw)
@@ -89,10 +97,29 @@ class Settings:
             raise ValueError(
                 "Use either API_STUDIO_CLIENT_P12_PATH or API_STUDIO_CLIENT_CERT_PATH/API_STUDIO_CLIENT_KEY_PATH"
             )
+        if (basic_user and not basic_password) or (basic_password and not basic_user):
+            raise ValueError(
+                "Set both API_STUDIO_BASIC_USER and API_STUDIO_BASIC_PASSWORD for Basic auth"
+            )
+        auth_methods = sum(
+            (
+                1 if token else 0,
+                1 if auth_header else 0,
+                1 if basic_user and basic_password else 0,
+            )
+        )
+        if auth_methods > 1:
+            raise ValueError(
+                "Use only one auth method: API_STUDIO_TOKEN, API_STUDIO_AUTH_HEADER, "
+                "or API_STUDIO_BASIC_USER/API_STUDIO_BASIC_PASSWORD"
+            )
 
         return cls(
             base_url=base_url,
             api_token=token,
+            auth_header=auth_header,
+            basic_user=basic_user,
+            basic_password=basic_password,
             timeout_seconds=timeout_seconds,
             ca_cert_path=ca_cert_path,
             client_p12_path=client_p12_path,
