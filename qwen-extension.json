@@ -1,0 +1,6 @@
+{
+  "name": "apistudio-extension",
+  "description": "Api Studio workflow commands for Gigacode/Gemini via apistudio MCP.",
+  "version": "0.1.0",
+  "contextFileName": "QWEN.md"
+}
